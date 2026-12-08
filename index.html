@@ -67,10 +67,12 @@ select{min-height:44px;padding:6px 12px;border:1.5px solid var(--ink);background
 .lab{font-size:14px;color:var(--grey)}
 .rows{border-top:3px solid var(--ink)}
 .row{display:grid;grid-template-columns:clamp(120px,20vw,220px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
-.row.now{background:color-mix(in srgb,var(--red) 16%,var(--bg));box-shadow:inset 8px 0 0 var(--red);padding-inline:20px 12px;border-bottom-color:var(--red)}
-.row.now .t .num{color:var(--red)}
-.badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px 3px 8px}
-.badge i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
+.row.now{background:var(--red);color:#fff;padding-inline:16px 12px;border-bottom-color:var(--red);box-shadow:0 6px 18px color-mix(in srgb,var(--red) 40%,transparent)}
+.row.now .t small,.row.now .busy,.row.now .all{color:#fff;opacity:.9}
+.row.now .chip,.row.now .chip.f{border-color:#fff;color:var(--red);background:#fff;font-weight:700}
+.row.now .none{color:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#fff;color:var(--red);font-weight:700;font-size:13px;padding:3px 10px 3px 8px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}
 .t .num{font-size:clamp(22px,3vw,34px);line-height:1}.t small{display:block;color:var(--grey);font-size:13px;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
