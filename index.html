@@ -67,7 +67,11 @@ select{min-height:44px;padding:6px 12px;border:1.5px solid var(--ink);background
 .lab{font-size:14px;color:var(--grey)}
 .rows{border-top:3px solid var(--ink)}
 .row{display:grid;grid-template-columns:clamp(120px,20vw,220px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
-.row.now{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 9%,transparent),transparent 70%)}
+.row.now{background:color-mix(in srgb,var(--red) 16%,var(--bg));box-shadow:inset 8px 0 0 var(--red);padding-inline:20px 12px;border-bottom-color:var(--red)}
+.row.now .t .num{color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:3px 10px 3px 8px}
+.badge i{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
 .t .num{font-size:clamp(22px,3vw,34px);line-height:1}.t small{display:block;color:var(--grey);font-size:13px;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1.5px solid var(--ink);padding:4px 12px;font-weight:500}
@@ -183,7 +187,7 @@ function renderFree(){
     const body=!free.length?`<span class="none">ไม่มีครูว่าง</span>`:free.length==pool.length?`<span class="all">ว่างทุกคน</span>`:`<div class="chips">${free.map(t=>`<span class="chip f">${esc(t.n)}</span>`).join("")}</div>`;
     const b=showBusy&&busy.length?`<div class="busy">${busy.map(t=>{const c=t.g[fDay][i];return esc(t.n)+": "+esc(c.s)+(c.g?" ป."+esc(c.g):"")}).join(" · ")}</div>`:"";
     const lunch=i==3?`<div class="row"><div class="t"><span class="num">11.30</span><small>ถึง 12.30</small></div><div class="all">พักกลางวัน</div></div>`:"";
-    return lunch+`<div class="row${isNow?" now":""}"><div class="t"><span class="num">${p[0]}</span><small>ถึง ${p[1]} · คาบ ${i+1}${isNow?" · ตอนนี้":""}</small></div><div>${body}${b}</div></div>`}).join("");
+    return lunch+`<div class="row${isNow?" now":""}"><div class="t"><span class="num">${p[0]}</span><small>ถึง ${p[1]} · คาบ ${i+1}</small>${isNow?`<span class="badge"><i></i>ตอนนี้</span>`:""}</div><div>${body}${b}</div></div>`}).join("");
 }
 $("fBusy").onchange=renderFree;
 renderFree();
