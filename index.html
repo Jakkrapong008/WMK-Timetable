@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ตารางสอน วัดแม่กะ</title>
+<meta name="claude:search" content="เว็บแอปเรียกดูตารางสอนครู คาบว่างของครู ตารางเรียนรายชั้น และจำนวนนักเรียน ป.1–ป.6 ภาคเรียนที่ 2/2569 ผู้ใช้เลือกวัน คาบ และครู เพื่อดูว่าใครว่างหรือสอนอะไร หน้าตาแบบตารางเดินรถสวิส พื้นขาว ตัวเลขเวลาใหญ่ สีแดงเป็นจุดเน้น">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ตารางสอน">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เครื่องมือในห้องพักครู ชัด เร็ว ไม่มีของตกแต่ง
+   IDEA: ป้ายตารางเดินรถสวิส — เวลาเป็นตัวเลขใหญ่ห้อยซ้าย
+   PICTURE: ตารางคาบว่างของวันนี้เปิดขึ้นมาทันที
+   COLOUR and TYPE: ขาว ดำ แดงสัญญาณ เทาหนึ่งเฉด / Archivo กว้าง 800 สำหรับตัวเลข, Anuphan สำหรับภาษาไทย
+   LAYOUT: ขอบซ้ายตรง เส้นหนาด้านบน คอลัมน์เวลากว้าง */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--red:#e4002b;--grey:light-dark(#8a8a8a,#8f8f8f);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:Archivo,Anuphan,sans-serif;font-stretch:112%;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+button,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-top:10px solid var(--ink);padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top))!important}
+.brand{display:flex;gap:14px;align-items:center}.brand img{width:52px;height:52px;flex:none}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-bottom:8px}
+h1{margin:0;font-size:clamp(28px,4.4vw,46px);line-height:1.05;font-weight:700;text-wrap:balance}
+.sub{color:var(--grey);margin:4px 0 0;font-size:15px}
+.clock{text-align:right}.clock .num{font-size:clamp(34px,5vw,56px);line-height:1;color:var(--red)}
+nav{display:flex;gap:0;border-bottom:2px solid var(--ink);margin-top:14px}
+nav button{flex:none;background:none;border:0;padding:12px 16px;min-height:44px;cursor:pointer;font-weight:500;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{border-color:var(--red);font-weight:700}
+</style>
+<header class="band" style="padding-bottom:0">
+  <div class="top">
+    <div class="brand"><img src="icons/logo.svg" alt=""><div><h1>ตารางสอน โรงเรียนวัดแม่กะ</h1><p class="sub">ภาคเรียนที่ 2/2569 · ครู 8 คน · นักเรียน 173 คน</p></div></div>
+    <div class="clock"><div class="num" id="now">--.--</div><div class="sub" id="today"></div></div>
+  </div>
+  <nav class="scroll" role="tablist">
+    <button role="tab" data-v="free" aria-selected="true">คาบว่าง</button>
+    <button role="tab" data-v="teacher">ตารางครู</button>
+    <button role="tab" data-v="class">ตารางชั้นเรียน</button>
+    <button role="tab" data-v="students">นักเรียน</button>
+  </nav>
+</header>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1.5px solid var(--ink);background:none;min-height:44px;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{min-height:44px;padding:6px 12px;border:1.5px solid var(--ink);background:var(--bg);border-radius:0}
+.lab{font-size:14px;color:var(--grey)}
+.rows{border-top:3px solid var(--ink)}
+.row{display:grid;grid-template-columns:clamp(120px,20vw,220px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.row.now{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 9%,transparent),transparent 70%)}
+.t .num{font-size:clamp(22px,3vw,34px);line-height:1}.t small{display:block;color:var(--grey);font-size:13px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--ink);padding:4px 12px;font-weight:500}
+.chip.f{border-color:var(--red);color:var(--red)}
+.none{color:var(--red);font-weight:700}.all{color:var(--grey)}
+.busy{margin-top:8px;font-size:14px;color:var(--grey)}
+.note{font-size:13px;color:var(--grey);margin-top:14px}
+</style>
+<main class="band">
+<section id="v-free">
+  <div class="ctl">
+    <div><div class="lab">วัน</div><div class="seg" id="fDay"></div></div>
+    <div><div class="lab">ครู</div><div class="seg" id="fSex"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:20px"><input type="checkbox" id="fBusy"> แสดงว่าคนอื่นสอนอะไร</label>
+  </div>
+  <div class="rows" id="freeRows"></div>
+  <p class="note">"ว่าง" หมายถึงช่องที่ไม่มีวิชาในตารางสอนเทอม 2/69 · ครูประจำชั้นมีโฮมรูม 08.20–08.30 ทุกวัน</p>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+thead th{border-bottom:3px solid var(--ink);font-weight:700;background:var(--bg)}
+th .num{font-size:15px}
+td.e{background:var(--soft)}
+td b{display:block;font-weight:700}td span{color:var(--grey)}
+td.lunch{text-align:center;vertical-align:middle;color:var(--grey);writing-mode:vertical-rl}
+.wk{min-width:760px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 14px;font-size:15px}
+.meta .num{font-size:28px;color:var(--red);line-height:1}
+</style>
+<section id="v-teacher" hidden>
+  <div class="ctl"><div><div class="lab">เลือกครู</div><select id="tSel"></select></div></div>
+  <div class="meta" id="tMeta"></div>
+  <div class="scroll"><table class="wk" id="tTab"></table></div>
+  <p class="note">ช่องสีเทา = ว่าง</p>
+</section>
+
+<section id="v-class" hidden>
+  <div class="ctl"><div><div class="lab">ชั้น</div><div class="seg" id="cSeg"></div></div></div>
+  <div class="meta" id="cMeta"></div>
+  <div class="scroll"><table class="wk" id="cTab"></table></div>
+  <p class="note">ตารางนี้รวมจากตารางสอนของครูทุกคน อาจไม่ตรงกับไฟล์ตารางเรียนรายชั้นทุกช่อง เช่น คาบที่ครูธนดลเคยสอนเด็กพิเศษเรียนร่วม และคาบวิทยาศาสตร์และเทคโนโลยีของรองผู้อำนวยการ ไม่ได้แสดงไว้</p>
+</section>
+
+<style>
+.bars{border-top:3px solid var(--ink)}
+.bar{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.bar .g{font-size:26px}.bar .n{font-size:26px;text-align:right}
+.track{height:28px;background:var(--soft);position:relative}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bar .who{grid-column:2/4;font-size:14px;color:var(--grey);margin-top:-8px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:3px solid var(--ink)}
+.tot .num{font-size:40px;color:var(--red)}
+.bar.on .fill{background:var(--red)}
+.pick{margin-top:28px;border-top:3px solid var(--ink);padding-top:16px}
+.pick .seg button{min-width:72px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.sum .num{font-size:clamp(44px,8vw,64px);line-height:1;color:var(--red)}
+</style>
+<section id="v-students" hidden>
+  <div class="bars" id="bars"></div>
+  <div class="tot"><span style="font-weight:700">รวมทั้งโรงเรียน</span><span class="num">173</span></div>
+  <div class="pick"><div class="lab">แตะชั้นเพื่อรวมจำนวนนักเรียน (เลือกได้หลายชั้น)</div><div class="seg" id="sSeg"></div><div class="sum"><span id="sLbl">ยังไม่ได้เลือกชั้น</span><span><span class="num" id="sNum">0</span> คน</span></div></div>
+  <p class="note">จำนวนนักเรียนปรับปรุงล่าสุด 8 ธ.ค. 2569 · ยังไม่มีรายชื่อนักเรียนรายคน</p>
+</section>
+</main>
+
+<script>
+{
+const DAYS=["จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์"];
+const PER=[["08.30","09.30"],["09.30","10.30"],["10.30","11.30"],["12.30","13.30"],["13.30","14.30"],["14.30","15.30"],["15.30","16.30"]];
+const SUB={ท:"ภาษาไทย",ค:"คณิตศาสตร์",ว:"วิทยาศาสตร์",อ:"ภาษาอังกฤษ",สอ:"เสริมทักษะภาษาอังกฤษ",ศ:"ศิลปะ",ส:"สังคมศึกษา",ป:"ประวัติศาสตร์",พ:"สุขศึกษาและพลศึกษา",ก:"การงานอาชีพ",ต:"การป้องกันการทุจริต",คอม:"คอมพิวเตอร์",วท:"วิทยาศาสตร์และเทคโนโลยี",นน:"แนะแนว",ชม:"ชุมนุม",ลส:"ลูกเสือ",คจ:"อบรมคุณธรรมจริยธรรม",คง:"โครงงานสร้างสรรค์อาชีพ",สว:"งานสวนพฤกษศาสตร์โรงเรียน",PLC:"ชุมชนแห่งการเรียนรู้ PLC"};
+const T=[
+ {n:"ครูศศิประภา",f:"นางสาวศศิประภา ชมถิ่น",s:"f",h:"ป.1",w:["ท:1,สอ:2,ค:1,,อ:1,นน:1,","ท:1,ค:1,อ:1,ศ:2,สอ:1,ชม:1,PLC:","ท:1,,อ:1,ค:1,คง:1,สว:1,","ท:1,,ลส:1,,,ค:1,","ท:1,ค:1,สอ:2,,สอ:1,คจ:1,"]},
+ {n:"ครูจันทวี",f:"นางสาวจันทวี ทาเกิด",s:"f",h:"ป.2",w:["ค:2,,ว:4,ว:6,ว:3,นน:2,",",,ค:2,ว:6,ว:4,ชม:2,PLC:","ว:6,ค:2,ว:2,,คง:2,สว:2,","ว:3,ว:2,ลส:2,ค:2,,ว:2,","ว:3,ว:4,,,ค:2,คจ:2,"]},
+ {n:"ครูนฤมล",f:"นางสาวนฤมล กระจ่างโฉม",s:"f",h:"ป.3",w:["ท:3,ท:4,ท:2,ท:5,,นน:3,","ท:3,ท:2,,ท:5,,ชม:3,PLC:","ท:2,ท:3,,ท:4,คง:3,สว:3,","ท:2,,ลส:3,ท:5,ท:4,ท:3,","ท:5,ท:2,ท:3,ท:4,,คจ:3,"]},
+ {n:"ครูศิริณทิพย์",f:"นางสาวศิริณทิพย์ สุวรรณ์",s:"f",h:"ป.4",w:["อ:4,,อ:3,อ:2,สอ:5,นน:4,","อ:5,อ:6,อ:3,,อ:2,ชม:4,PLC:",",อ:5,,สอ:3,คง:4,สว:4,","อ:6,อ:4,,,อ:3,ลส:4,","อ:2,,สอ:4,สอ:6,สอ:3,คจ:4,"]},
+ {n:"ครูณพิชญา",f:"นางณพิชญา นิติคุณชัย",s:"f",h:"ป.5",w:["ว:5,ก:6,ก:6,,ท:6,นน:5,",",,ท:6,ว:1,ว:5,ชม:5,PLC:",",ก:4,ก:4,ว:5,คง:5,สว:5,",",ก:5,ก:5,ว:1,ท:6,ลส:5,","ท:6,,ว:1,ก:3,,คจ:5,"]},
+ {n:"ครูเยาวพา",f:"นางสาวเยาวพา มาน้อย",s:"f",h:"ป.6",w:["ค:6,ค:3,,ค:4,,นน:6,","ค:6,ค:3,ค:5,ค:4,,ชม:6,PLC:","ค:3,,ค:5,ค:6,คง:6,สว:6,",",ค:3,ค:4,ค:6,ค:5,ลส:6,",",ค:3,,ค:5,ค:6,คจ:6,"]},
+ {n:"ครูณัฐพงษ์",f:"นายณัฐพงษ์ วิริยา",s:"m",h:"ป.1 (ร่วม)",w:[",พ:5,พ:5,ส:1,ศ:4,,","พ:4,ศ:5,,ศ:3,ส:6,,PLC:","พ:4,พ:6,พ:6,,,สว:3,","ส:5,ศ:1,ลส:3,ส:4,ก:2,ลส:5,","ส:4,ส:6,ศ:6,ก:1,ส:5,,"]},
+ {n:"ครูธนะกานต์",f:"นายธนะกานต์ ภูมิมาลา",s:"m",h:"ป.4 (ร่วม)",w:[",ป:1,,ต:3,ต:2,,","พ:2,ต:4,คอม:4,,ป:3,,PLC:","ป:5,พ:1,พ:3,ส:2,,สว:4,","ป:4,ต:6,คอม:6,ส:3,ต:1,ลส:4,",",ต:5,คอม:5,ป:2,ป:6,,"]}
+].map(t=>({...t,g:t.w.map(d=>d.split(",").map(c=>{if(!c)return null;const[k,g]=c.split(":");return{s:SUB[k]||k,g}}))}));
+const CL=[["1",41,"ครูศศิประภา, ครูณัฐพงษ์"],["2",29,"ครูจันทวี"],["3",27,"ครูนฤมล"],["4",33,"ครูศิริณทิพย์, ครูธนะกานต์"],["5",26,"ครูณพิชญา"],["6",17,"ครูเยาวพา"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const toMin=s=>{const[h,m]=s.split(".");return +h*60+ +m};
+
+const now=new Date(),wd=now.getDay(),todayIdx=wd>=1&&wd<=5?wd-1:0;
+const nowMin=now.getHours()*60+now.getMinutes();
+const curP=wd>=1&&wd<=5?PER.findIndex(p=>nowMin>=toMin(p[0])&&nowMin<toMin(p[1])):-1;
+$("now").textContent=String(now.getHours()).padStart(2,"0")+"."+String(now.getMinutes()).padStart(2,"0");
+$("today").textContent=wd>=1&&wd<=5?"วัน"+DAYS[wd-1]+(curP>=0?" · คาบที่ "+(curP+1):""):"วันหยุด · แสดงวันจันทร์";
+
+/* tabs */
+const views=["free","teacher","class","students"];
+function show(v){if(!views.includes(v))v="free";for(const x of views)$("v-"+x).hidden=x!==v;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.v===v)}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;location.hash=b.dataset.v});
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+/* free periods */
+let fDay=todayIdx,fSex=store.get("fSex","all");
+const segs=(el,items,val,on)=>{el.innerHTML=items.map(([v,l])=>`<button aria-pressed="${v==val}" data-v="${v}">${esc(l)}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(b)on(b.dataset.v)}};
+function renderFree(){
+  segs($("fDay"),DAYS.map((d,i)=>[i,d]),fDay,v=>{fDay=+v;renderFree()});
+  segs($("fSex"),[["all","ทุกคน"],["f","ผู้หญิง"],["m","ผู้ชาย"]],fSex,v=>{fSex=v;store.set("fSex",v);renderFree()});
+  const pool=T.filter(t=>fSex=="all"||t.s==fSex),showBusy=$("fBusy").checked;
+  $("freeRows").innerHTML=PER.map((p,i)=>{
+    const free=pool.filter(t=>!t.g[fDay][i]),busy=pool.filter(t=>t.g[fDay][i]);
+    const isNow=fDay==todayIdx&&i==curP;
+    const body=!free.length?`<span class="none">ไม่มีครูว่าง</span>`:free.length==pool.length?`<span class="all">ว่างทุกคน</span>`:`<div class="chips">${free.map(t=>`<span class="chip f">${esc(t.n)}</span>`).join("")}</div>`;
+    const b=showBusy&&busy.length?`<div class="busy">${busy.map(t=>{const c=t.g[fDay][i];return esc(t.n)+": "+esc(c.s)+(c.g?" ป."+esc(c.g):"")}).join(" · ")}</div>`:"";
+    const lunch=i==3?`<div class="row"><div class="t"><span class="num">11.30</span><small>ถึง 12.30</small></div><div class="all">พักกลางวัน</div></div>`:"";
+    return lunch+`<div class="row${isNow?" now":""}"><div class="t"><span class="num">${p[0]}</span><small>ถึง ${p[1]} · คาบ ${i+1}${isNow?" · ตอนนี้":""}</small></div><div>${body}${b}</div></div>`}).join("");
+}
+$("fBusy").onchange=renderFree;
+renderFree();
+
+/* weekly table */
+function week(get){
+  let h=`<thead><tr><th>วัน</th>${PER.map((p,i)=>(i==3?`<th></th>`:"")+`<th><span class="num">${p[0]}</span><br><span style="color:var(--grey);font-weight:400">${p[1]}</span></th>`).join("")}</tr></thead><tbody>`;
+  DAYS.forEach((d,di)=>{h+=`<tr><th>${d}</th>`;PER.forEach((p,pi)=>{if(pi==3)h+=di==0?`<td class="lunch" rowspan="5">พักกลางวัน</td>`:"";const c=get(di,pi);h+=c?`<td>${c}</td>`:`<td class="e"></td>`});h+="</tr>"});
+  return h+"</tbody>";
+}
+const tSel=$("tSel");
+tSel.innerHTML=T.map((t,i)=>`<option value="${i}">${esc(t.n)}</option>`).join("");
+tSel.value=store.get("tSel","0");if(!T[tSel.value])tSel.value="0";
+function renderT(){
+  const t=T[tSel.value];store.set("tSel",tSel.value);
+  const hrs=t.g.flat().filter(c=>c&&c.s!==SUB.PLC).length,fr=t.g.flat().filter(c=>!c).length;
+  $("tMeta").innerHTML=`<div><b>${esc(t.f)}</b><br><span class="lab">${t.h?"ครูประจำชั้น "+esc(t.h):"ไม่มีชั้นประจำ"}</span></div><div><span class="num">${hrs}</span> คาบสอน/สัปดาห์</div><div><span class="num">${fr}</span> คาบว่าง/สัปดาห์</div>`;
+  $("tTab").innerHTML=week((d,p)=>{const c=t.g[d][p];return c?`<b>${esc(c.s)}</b>${c.g?`<span>ป.${esc(c.g)}</span>`:""}`:""});
+}
+tSel.onchange=renderT;renderT();
+
+/* class table */
+let cG=store.get("cG","1");
+function renderC(){
+  segs($("cSeg"),CL.map(c=>[c[0],"ป."+c[0]]),cG,v=>{cG=v;store.set("cG",v);renderC()});
+  const c=CL.find(x=>x[0]==cG)||CL[0];
+  $("cMeta").innerHTML=`<div><span class="num">${c[1]}</span> นักเรียน</div><div><b>ครูประจำชั้น</b><br><span class="lab">${esc(c[2])}</span></div>`;
+  $("cTab").innerHTML=week((d,p)=>T.filter(t=>{const x=t.g[d][p];return x&&(x.g==cG||x.g=="1-6")}).map(t=>`<b>${esc(t.g[d][p].s)}</b><span>${esc(t.n)}</span>`).join("<hr style='border:0;border-top:1px solid var(--line)'>"));
+}
+renderC();
+
+/* students */
+const max=Math.max(...CL.map(c=>c[1]));
+const sel=new Set();
+function renderS(){
+$("bars").innerHTML=CL.map(c=>`<div class="bar${sel.has(c[0])?" on":""}"><span class="num g">ป.${c[0]}</span><div class="track"><div class="fill" style="width:${c[1]/max*100}%"></div></div><span class="num n">${c[1]}</span><div class="who">ครูประจำชั้น: ${esc(c[2])}</div></div>`).join("");
+$("sSeg").innerHTML=CL.map(c=>`<button aria-pressed="${sel.has(c[0])}" data-v="${c[0]}">ป.${c[0]}</button>`).join("")+`<button data-v="all" aria-pressed="false">ทุกชั้น</button><button data-v="clr" aria-pressed="false">ล้าง</button>`;
+const pick=CL.filter(c=>sel.has(c[0]));
+$("sNum").textContent=pick.reduce((a,c)=>a+c[1],0);
+$("sLbl").textContent=pick.length?pick.map(c=>"ป."+c[0]+" ("+c[1]+")").join(" + "):"ยังไม่ได้เลือกชั้น";
+}
+$("sSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;const v=b.dataset.v;if(v=="all")CL.forEach(c=>sel.add(c[0]));else if(v=="clr")sel.clear();else sel.has(v)?sel.delete(v):sel.add(v);renderS()};
+renderS();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
