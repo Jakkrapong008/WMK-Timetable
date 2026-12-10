@@ -138,7 +138,7 @@ td.lunch{text-align:center;vertical-align:middle;color:var(--grey);writing-mode:
   <div class="bars" id="bars"></div>
   <div class="tot"><span style="font-weight:700">รวมทั้งโรงเรียน</span><span class="num">173</span></div>
   <div class="pick"><div class="lab">แตะชั้นเพื่อรวมจำนวนนักเรียน (เลือกได้หลายชั้น)</div><div class="seg" id="sSeg"></div><div class="sum"><span id="sLbl">ยังไม่ได้เลือกชั้น</span><span><span class="num" id="sNum">0</span> คน</span></div></div>
-  <p class="note">จำนวนนักเรียนปรับปรุงล่าสุด 8 ธ.ค. 2569 · ยังไม่มีรายชื่อนักเรียนรายคน</p>
+  <p class="note">จำนวนนักเรียนปรับปรุงล่าสุด 10 ธ.ค. 2569 · ยังไม่มีรายชื่อนักเรียนรายคน</p>
 </section>
 </main>
 
@@ -157,7 +157,7 @@ const T=[
  {n:"ครูณัฐพงษ์",f:"นายณัฐพงษ์ วิริยา",s:"m",h:"ป.1 (ร่วม)",w:[",พ:5,พ:5,ส:1,ศ:4,,","พ:4,ศ:5,,ศ:3,ส:6,,PLC:","พ:4,พ:6,พ:6,,,สว:3,","ส:5,ศ:1,ลส:3,ส:4,ก:2,ลส:5,","ส:4,ส:6,ศ:6,ก:1,ส:5,,"]},
  {n:"ครูธนะกานต์",f:"นายธนะกานต์ ภูมิมาลา",s:"m",h:"ป.4 (ร่วม)",w:[",ป:1,,ต:3,ต:2,,","พ:2,ต:4,คอม:4,,ป:3,,PLC:","ป:5,พ:1,พ:3,ส:2,,สว:4,","ป:4,ต:6,คอม:6,ส:3,ต:1,ลส:4,",",ต:5,คอม:5,ป:2,ป:6,,"]}
 ].map(t=>({...t,g:t.w.map(d=>d.split(",").map(c=>{if(!c)return null;const[k,g]=c.split(":");return{s:SUB[k]||k,g}}))}));
-const CL=[["1",41,"ครูศศิประภา, ครูณัฐพงษ์"],["2",29,"ครูจันทวี"],["3",27,"ครูนฤมล"],["4",33,"ครูศิริณทิพย์, ครูธนะกานต์"],["5",26,"ครูณพิชญา"],["6",17,"ครูเยาวพา"]];
+const CL=[["1",41,"ครูศศิประภา, ครูณัฐพงษ์"],["2",29,"ครูจันทวี"],["3",27,"ครูนฤมล"],["4",32,"ครูศิริณทิพย์, ครูธนะกานต์"],["5",26,"ครูณพิชญา"],["6",18,"ครูเยาวพา"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
